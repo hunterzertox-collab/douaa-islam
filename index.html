@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Douas Essentielles v2 — Téléchargement & Lecture</title>
+  <style>
+    :root {
+      --bg: #0f1720;
+      --surface: #17222f;
+      --surface-2: #1f2e3f;
+      --text: #f3f6fa;
+      --muted: #a6b7c9;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --border: #2c3f54;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(180deg, #0c131b 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(1.5rem, 3vw, 2.15rem); margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:hover { background: #293d54; }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06210f;
+    }
+    .btn-primary:hover { background: #34d36e; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    input[type="search"] {
+      flex: 1 1 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .grid { display: grid; gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .cat {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .arabic {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      direction: rtl;
+      text-align: right;
+      font-family: "Amiri", "Geeza Pro", "Noto Naskh Arabic", serif;
+      margin: 10px 0 8px;
+      color: #ffffff;
+    }
+    .phonetic { color: #cbd5e1; font-style: italic; margin-bottom: 6px; }
+    .translation { color: var(--text); margin-bottom: 8px; }
+    .source { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #111827;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .actions, .controls, .card-actions, .toast { display: none; }
+      .card, header { border-color: #ccc; background: #fff; }
+      .arabic, .translation, .phonetic, .source { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Douas Essentielles — Édition Enrichie (v2)</h1>
+      <p class="subtitle">20 invocations classées par moment/besoin, avec source, phonétique, traduction et téléchargement hors ligne (TXT, JSON, HTML ou PDF).</p>
+      <div class="actions">
+        <button class="btn-primary" id="dlTxt">Télécharger tout (.txt)</button>
+        <button id="dlJson">Télécharger (.json)</button>
+        <button id="dlHtml">Télécharger cette page (.html)</button>
+        <button id="printBtn">Imprimer / Enregistrer en PDF</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Rechercher une doua (matin, soir, repas, examen, pardon, voyage...)" />
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="grid" id="list"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DUAS = [
+      {
+        id: 1,
+        title: "Bien-être ici-bas et dans l'au-delà",
+        category: "Guidance",
+        arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+        phonetic: "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar",
+        translation: "Seigneur, accorde-nous une belle part ici-bas et une belle part dans l'au-delà, et protège-nous du châtiment du Feu.",
+        source: "Coran 2:201"
+      },
+      {
+        id: 2,
+        title: "Contre l'angoisse et la tristesse",
+        category: "Protection",
+        arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ",
+        phonetic: "Allahumma inni a'udhu bika minal-hammi wal-hazan",
+        translation: "Ô Allah, je cherche refuge auprès de Toi contre l'angoisse et la tristesse.",
+        source: "Sahih al-Bukhari"
+      },
+      {
+        id: 3,
+        title: "Miséricorde pour les parents",
+        category: "Famille",
+        arabic: "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+        phonetic: "Rabbi-rhamhuma kama rabbayani saghira",
+        translation: "Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit.",
+        source: "Coran 17:24"
+      },
+      {
+        id: 4,
+        title: "Demande de pardon (Istighfar)",
+        category: "Pardon",
+        arabic: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+        phonetic: "Astaghfirullaha-l-'Adhim wa atubu ilayh",
+        translation: "J'implore le pardon d'Allah l'Immense et je me repens vers Lui.",
+        source: "Invocation courante"
+      },
+      {
+        id: 5,
+        title: "Faciliter une affaire",
+        category: "Guidance",
+        arabic: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",
+        phonetic: "Rabbi-shrah li sadri wa yassir li amri",
+        translation: "Seigneur, ouvre-moi ma poitrine et facilite-moi ma tâche.",
+        source: "Coran 20:25-26"
+      },
+      {
+        id: 6,
+        title: "Confiance et protection quotidienne",
+        category: "Protection",
+        arabic: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        phonetic: "Hasbunallahu wa ni'mal-wakil",
+        translation: "Allah nous suffit, et Il est le meilleur Garant.",
+        source: "Coran 3:173"
+      },
+      {
+        id: 7,
+        title: "Demande de science utile",
+        category: "Savoir",
+        arabic: "اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي",
+        phonetic: "Allahumma-nfa'ni bima 'allamtani wa 'allimni ma yanfa'uni",
+        translation: "Ô Allah, fais-moi profiter de ce que Tu m'as enseigné et enseigne-moi ce qui me sera utile.",
+        source: "Sunan Ibn Majah / Tirmidhi"
+      },
+      {
+        id: 8,
+        title: "Protection lors du voyage",
+        category: "Voyage",
+        arabic: "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ",
+        phonetic: "Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin",
+        translation: "Gloire à Celui qui a mis ceci à notre service alors que nous n'étions pas capables de le dominer.",
+        source: "Coran 43:13"
+      },
+      {
+        id: 9,
+        title: "Au réveil / matin",
+        category: "Matin & Soir",
+        arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+        phonetic: "Alhamdu lillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushur",
+        translation: "Louange à Allah qui nous a redonné la vie après nous avoir fait mourir, et vers Lui est la résurrection.",
+        source: "Sahih al-Bukhari"
+      },
+      {
+        id: 10,
+        title: "Satisfaction d'Allah comme Seigneur",
+        category: "Matin & Soir",
+        arabic: "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا",
+        phonetic: "Raditu billahi rabban wa bil-islami dinan wa bi-Muhammadin nabiyya",
+        translation: "J'agrée Allah comme Seigneur, l'Islam comme religion et Muhammad comme prophète.",
+        source: "Sunan Abi Dawud / Tirmidhi"
+      },
+      {
+        id: 11,
+        title: "Avant de dormir",
+        category: "Sommeil",
+        arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+        phonetic: "Bismika Allahumma amutu wa ahya",
+        translation: "En Ton nom, ô Allah, je meurs et je vis.",
+        source: "Sahih al-Bukhari"
+      },
+      {
+        id: 12,
+        title: "En entrant dans la maison",
+        category: "Maison",
+        arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ",
+        phonetic: "Allahumma inni as'aluka khayral-mawliji wa khayral-makhraji",
+        translation: "Ô Allah, je Te demande le bien de l'entrée et le bien de la sortie.",
+        source: "Sunan Abi Dawud"
+      },
+      {
+        id: 13,
+        title: "Avant de manger",
+        category: "Repas",
+        arabic: "بِسْمِ اللَّهِ",
+        phonetic: "Bismillah",
+        translation: "Au nom d'Allah.",
+        source: "Sahih al-Bukhari / Muslim"
+      },
+      {
+        id: 14,
+        title: "Après le repas",
+        category: "Repas",
+        arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+        phonetic: "Alhamdu lillahil-ladhi at'amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah",
+        translation: "Louange à Allah qui m'a nourri de ceci et me l'a accordé sans aucune force ni puissance de ma part.",
+        source: "Sunan Abi Dawud / Tirmidhi"
+      },
+      {
+        id: 15,
+        title: "Maître de la demande de pardon (Sayyid al-Istighfar)",
+        category: "Pardon",
+        arabic: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ",
+        phonetic: "Allahumma anta rabbi la ilaha illa anta khalaqtani wa ana 'abduk",
+        translation: "Ô Allah, Tu es mon Seigneur, pas de divinité en dehors de Toi ; Tu m'as créé et je suis Ton serviteur.",
+        source: "Sahih al-Bukhari"
+      },
+      {
+        id: 16,
+        title: "Fermeté du cœur",
+        category: "Guidance",
+        arabic: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+        phonetic: "Ya muqallibal-qulub thabbit qalbi 'ala dinik",
+        translation: "Ô Celui qui retourne les cœurs, affermis mon cœur sur Ta religion.",
+        source: "Sunan at-Tirmidhi"
+      },
+      {
+        id: 17,
+        title: "Pour une descendance pieuse",
+        category: "Famille",
+        arabic: "رَبِّ هَبْ لِي مِنَ الصَّالِحِينَ",
+        phonetic: "Rabbi hab li minas-salihin",
+        translation: "Seigneur, accorde-moi une descendance pieuse.",
+        source: "Coran 37:100"
+      },
+      {
+        id: 18,
+        title: "Quand on subit une épreuve / perte",
+        category: "Protection",
+        arabic: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+        phonetic: "Inna lillahi wa inna ilayhi raji'un",
+        translation: "Nous appartenons à Allah et c'est à Lui que nous retournons.",
+        source: "Coran 2:156"
+      },
+      {
+        id: 19,
+        title: "Recherche d'une subsistance licite",
+        category: "Savoir",
+        arabic: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+        phonetic: "Allahumma-kfini bi-halalika 'an haramika wa aghnini bi-fadlika 'amman siwak",
+        translation: "Ô Allah, satisfais-moi par Ton licite plutôt que Ton illicite, et enrichis-moi par Ta grâce plutôt que par tout autre que Toi.",
+        source: "Sunan at-Tirmidhi"
+      },
+      {
+        id: 20,
+        title: "En cas de difficulté / détresse",
+        category: "Protection",
+        arabic: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+        phonetic: "La ilaha illa anta subhanaka inni kuntu minaz-zalimin",
+        translation: "Pas de divinité en dehors de Toi, Gloire à Toi ! J'ai été vraiment du nombre des injustes.",
+        source: "Coran 21:87"
+      }
+    ];
+
+    const listEl = document.getElementById('list');
+    const chipsEl = document.getElementById('chips');
+    const searchEl = document.getElementById('search');
+    const toastEl = document.getElementById('toast');
+
+    const categories = ['Tout', ...new Set(DUAS.map(d => d.category))];
+    let activeCategory = 'Tout';
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Téléchargement : ${filename}`);
+    }
+
+    function formatDuaTxt(d) {
+      return [
+        `[${d.category}] ${d.title}`,
+        `Arabe : ${d.arabic}`,
+        `Phonétique : ${d.phonetic}`,
+        `Traduction : ${d.translation}`,
+        `Source : ${d.source}`,
+        '----------------------------------------'
+      ].join('\n');
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderChips();
+          renderList();
+        };
+        chipsEl.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = DUAS.filter(d => {
+        const matchCat = activeCategory === 'Tout' || d.category === activeCategory;
+        const matchText = !q || [d.title, d.category, d.arabic, d.phonetic, d.translation, d.source]
+          .some(v => v.toLowerCase().includes(q));
+        return matchCat && matchText;
+      });
+
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="card">Aucune doua ne correspond à ta recherche.</div>';
+        return;
+      }
+
+      filtered.forEach(d => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-top">
+            <strong>${d.title}</strong>
+            <span class="cat">${d.category}</span>
+          </div>
+          <div class="arabic">${d.arabic}</div>
+          <div class="phonetic">${d.phonetic}</div>
+          <div class="translation">${d.translation}</div>
+          <div class="source">Source : ${d.source}</div>
+          <div class="card-actions">
+            <button data-copy="${d.id}">Copier</button>
+            <button data-dl="${d.id}">Télécharger (.txt)</button>
+          </div>
+        `;
+        card.querySelector('[data-copy]').onclick = async () => {
+          const text = formatDuaTxt(d);
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Doua copiée');
+          } catch {
+            showToast('Copie impossible sur ce navigateur');
+          }
+        };
+        card.querySelector('[data-dl]').onclick = () => {
+          downloadFile(`doua-${d.id}.txt`, formatDuaTxt(d));
+        };
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('dlTxt').onclick = () => {
+      const content = DUAS.map(formatDuaTxt).join('\n');
+      downloadFile('douas-essentielles-v2.txt', content);
+    };
+
+    document.getElementById('dlJson').onclick = () => {
+      downloadFile('douas-essentielles-v2.json', JSON.stringify(DUAS, null, 2), 'application/json;charset=utf-8');
+    };
+
+    document.getElementById('dlHtml').onclick = () => {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      downloadFile('site-douas-v2.html', fullHtml, 'text/html;charset=utf-8');
+    };
+
+    document.getElementById('printBtn').onclick = () => window.print();
+    searchEl.oninput = renderList;
+
+    renderChips();
+    renderList();
+  </script>
+</body>
+</html>
